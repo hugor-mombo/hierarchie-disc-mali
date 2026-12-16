@@ -241,5 +241,32 @@ le moteur, filtrables par site et période. Les simulations sont distinguées de
 envois réels ; un succès déclaré n'est pas une vérification indépendante DHIS2.
 Deux jetons techniques distincts activent la lecture des correspondances versionnées
 et la réception d'audit. Voir [installation et contrat API](../openfn/README.md).
-Le mapping des indicateurs et la migration des workflows métier restent des étapes
-séparées ; l'installation de recette n'active aucun envoi réel vers DHIS2.
+La migration des workflows métier reste une étape séparée ; l'installation de recette
+n'active aucun envoi réel vers DHIS2.
+
+## Correspondance des indicateurs DHIS2
+
+L'écran **Indicateurs DHIS2** remplace les onglets « DataElements Mapping » des fichiers
+Google Sheets, pour chaque workflow OpenFn (ASC, superviseurs, SEBAC). Une ligne relie un
+indicateur CHT (`indicator_name`, colonne de la vue PostgreSQL lue par OpenFn) à une cible
+DHIS2 : dataset, élément de données, combinaison de catégories et combinaison d'attributs.
+Une période de validité facultative permet de faire évoluer une correspondance sans réécrire
+l'historique.
+
+- **Contrôle** : « Actualiser depuis DHIS2 » lit (sans rien écrire) les datasets suivis, leurs
+  éléments et leurs combinaisons. Chaque ligne est classée : valide, sans indicateur CHT,
+  invalide (élément hors du dataset, catégorie étrangère à l'élément, attribut étranger au
+  dataset, indicateur ou cible en double sur une même période), non vérifiée, terminée ou inactive.
+- **Saisie** : rôles `editor` et plus ; listes de choix issues des métadonnées DHIS2.
+  Chaque création, modification, activation et import est inscrit dans l'historique.
+- **Import CSV** : export de l'onglet Google Sheets, mêmes en-têtes. Aperçu sans écriture,
+  puis enregistrement ; refusé en entier si une ligne est invalide. Les lignes sont
+  rapprochées par cible DHIS2 ; un import ne supprime ni ne désactive jamais une ligne absente
+  du fichier. L'identifiant vide d'une combinaison nommée « default » est complété depuis les
+  autres lignes du fichier.
+- **Import exploitant** : `docker compose exec web node scripts/import-indicators.mjs asc fichier.csv`
+  affiche l'aperçu ; ajouter `--appliquer` pour enregistrer.
+- **Export CSV** : mêmes en-têtes que le Google Sheet, lisibles par les workflows OpenFn actuels.
+
+La mise à disposition de ces correspondances à OpenFn par l'API technique (manifeste versionné,
+comme pour les sites) fait l'objet d'une étape suivante.
